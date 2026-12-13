@@ -16,37 +16,51 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
-const source = join(root, "shared", "github-prs", "core.ts")
+const shared = join(root, "shared", "github-prs")
 
-const targets = [
-  join(root, "opencode", "plugins", "pr-workbench", "src", "github.ts"),
-  join(root, "claude", "plugins", "pr-workbench", "hooks", "github.ts"),
+const copies = [
+  {
+    source: join(shared, "core.ts"),
+    targets: [
+      join(root, "opencode", "plugins", "pr-workbench", "src", "github.ts"),
+      join(root, "claude", "plugins", "pr-workbench", "hooks", "github.ts"),
+    ],
+  },
+  {
+    source: join(shared, "demo-reviews.ts"),
+    targets: [
+      join(root, "opencode", "plugins", "pr-workbench", "src", "demo-reviews.ts"),
+      join(root, "claude", "plugins", "pr-workbench", "hooks", "demo-reviews.ts"),
+    ],
+  },
 ]
 
-const banner = `/**
+const check = process.argv.includes("--check")
+const stale = []
+
+for (const copy of copies) {
+  const banner = `/**
  * GENERATED FILE — do not edit here.
  *
- * Source: shared/github-prs/core.ts
+ * Source: ${copy.source.slice(root.length + 1)}
  * Refresh both copies with: node scripts/sync-github-prs-core.mjs
  */
 
 `
+  const body = await readFile(copy.source, "utf8")
+  const expected = banner + body
 
-const body = await readFile(source, "utf8")
-const expected = banner + body
-const check = process.argv.includes("--check")
-const stale = []
+  for (const path of copy.targets) {
+    if (check) {
+      const current = await readFile(path, "utf8").catch(() => "")
+      if (current !== expected) stale.push(path.slice(root.length + 1))
+      continue
+    }
 
-for (const path of targets) {
-  if (check) {
-    const current = await readFile(path, "utf8").catch(() => "")
-    if (current !== expected) stale.push(path.slice(root.length + 1))
-    continue
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, expected)
+    console.log(`synced ${path.slice(root.length + 1)}`)
   }
-
-  await mkdir(dirname(path), { recursive: true })
-  await writeFile(path, expected)
-  console.log(`synced ${path.slice(root.length + 1)}`)
 }
 
 if (!check) process.exit(0)

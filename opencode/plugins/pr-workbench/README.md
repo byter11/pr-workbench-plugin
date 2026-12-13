@@ -1,7 +1,7 @@
 # PR Workbench for OpenCode Desktop
 
-A desktop side panel with the open pull requests of the session's repository, grouped like the GitHub pulls inbox, and
-a review bucket that generates a review with the model selected in the composer.
+A desktop side panel with the open pull requests of one or more repositories, grouped like the GitHub pulls inbox,
+and a review bucket that generates findings with the model selected in the composer.
 
 ## Requirements
 
@@ -36,11 +36,13 @@ Then open **Pull requests** from the `+` menu of a session's side panel, or run 
 palette. Use `npm run watch` while editing; each rebuild reloads the panel.
 
 - **Pull Requests** groups open PRs into Needs your review, Needs your team's review, Your drafts, Waiting for review or
-  checks, Needs action, and Ready to merge. Data refreshes every minute, on the refresh button, and when the session's
-  directory changes.
-- **Review** on any row adds the PR to the **Reviews** tab and asks the selected model for a review of the PR diff.
-  Findings are marked blocking, major, or minor. Reviews are kept in a global store, so they survive panel and app
-  restarts; **Review again** regenerates one.
+  checks, Needs action, and Ready to merge. Repository checkboxes above the sections combine several repos, **1D / 1W /
+  1M / 3M / 1Y** filters narrow the list by last update (1M by default), and section headers collapse. Data refreshes
+  every minute, on the refresh button, and when the session's directory changes.
+- **Review** on any row adds the PR to the **Reviews** tab and asks the selected model for a review of the PR diff. The
+  review is split into color-coded finding cards with a linked `file:line`, the comment, a `</>` hunk, ▲/▼ context rows,
+  and a copy action. Findings are marked blocking, major, or minor. Reviews are kept in a global store, so they survive
+  panel and app restarts; **Review again** regenerates one.
 
 Reviews use `gh pr diff` for the patch (truncated when very large). The default review instructions live in
 `src/github.ts` (`buildReviewPrompt`); change them there to match your team's review checklist.
@@ -52,10 +54,10 @@ review sees only the diff, not the conversation, and it is deleted when the revi
 
 ## Shared core
 
-`hooks/github.ts` is generated from [`shared/github-prs/core.ts`](../../../shared/github-prs/core.ts), the same file
-the OpenCode plugin in `opencode/plugins/pr-workbench` loads as `src/github.ts`. The pure PR logic lives there once:
-types, `gh` row mapping, the six inbox sections, check and review-decision helpers, the review prompt, and the demo
-fixtures. Host-specific work stays here: the pane tree, `gh`/`git` calls, `$.store`, timers, and model calls.
+`src/github.ts` and `src/demo-reviews.ts` are generated from `shared/github-prs/`. The pure PR logic lives there once:
+types, `gh` row mapping, the six inbox sections, check and review-decision helpers, the review prompt, the Markdown/diff
+parsers, the demo PR fixtures, and the demo review snapshots. Host-specific work stays here: the pane tree, `gh`/`git`
+calls, the global store, timers, and model calls.
 
 Edit the shared file, then refresh both generated copies:
 
@@ -83,17 +85,18 @@ exercise the whole panel without touching GitHub, turn on demo mode:
 }
 ```
 
-Demo mode skips `git` and `gh` and returns a fixed set of PRs that fills every section, including a hidden PR that does
-not involve you, plus a sample Kotlin diff for the review flow. Remove `options` (or set `"demo": false`) to read real
-pull requests again. Demo reviews are stored under `byter11/rss-widget-demo`, so they disappear from the panel when you
-switch back.
+Demo mode skips `git` and `gh` and combines real pull requests from `kubernetes/kubernetes` and
+`kubernetes/minikube`, filling every section, including one hidden PR. The Reviews tab starts with pre-generated reviews
+for those PRs, including finding cards, real hunks, and bundled source windows for context. Remove `options` (or set
+`"demo": false`) to read real pull requests again.
 
 ## Notes
 
 - The panel follows the GitHub inbox heuristic: a PR is assigned to at most one section, and "Needs your team's review"
   stays empty until the authenticated account belongs to a team.
-- The repository is detected with `git -C <session directory> remote get-url origin`. To pin one repository, add
+- The repository is detected with `git -C <session directory> remote get-url origin`. To pin repositories, add
   `options` to the global config entry:
-  `{ "package": "/home/mohsin/code/pr-workbench-plugin/opencode/plugins/pr-workbench", "options": { "repo": "owner/name" } }`.
+  `{ "package": "/home/mohsin/code/pr-workbench-plugin/opencode/plugins/pr-workbench", "options": { "repos": "owner/one,owner/two" } }`.
+  The singular `repo` option still works for one repository.
 - The plugin has a no-op server part because OpenCode Desktop only loads the GUI of an active config plugin.
 - `@opencode/plugin` is pinned to the desktop app's SDK version (2.5.1). Update it when the app updates.

@@ -289,3 +289,205 @@
   opacity: 0.55;
   line-height: 1.45;
 }
+
+.ogp-section-head {
+  width: 100%;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ogp-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 12px 10px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  flex: none;
+}
+
+.ogp-repo-picker,
+.ogp-time-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.ogp-repo-chip,
+.ogp-filter-chip {
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 18px;
+  padding: 0 7px;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.ogp-repo-chip[data-checked="true"],
+.ogp-filter-chip[data-active="true"] {
+  opacity: 1;
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+.ogp-filter-label {
+  font-size: 10.5px;
+  opacity: 0.55;
+  margin-right: 2px;
+}
+
+.ogp-review-head {
+  cursor: default;
+}
+
+.ogp-review-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ogp-review-title {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ogp-review-title:hover {
+  text-decoration: underline;
+}
+
+.ogp-finding {
+  margin-top: 8px;
+  padding: 8px 0 6px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.ogp-finding-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ogp-finding-sev {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  opacity: 0.9;
+}
+
+.ogp-finding-sev[data-tone="danger"] { color: #e5484d; }
+.ogp-finding-sev[data-tone="warning"] { color: #f5a524; }
+.ogp-finding-sev[data-tone="info"] { color: #6aa6ff; }
+
+.ogp-finding-file {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  opacity: 0.68;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.ogp-finding-file:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.ogp-finding-title {
+  margin-top: 4px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ogp-mini {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  opacity: 0.6;
+  padding: 0 3px;
+  cursor: pointer;
+}
+
+.ogp-mini:hover { opacity: 1; }
+
+.ogp-hunk {
+  margin-top: 6px;
+  padding: 4px 0;
+  overflow-x: auto;
+  font-family: var(--ogp-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.ogp-hunk-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  white-space: pre;
+}
+
+.ogp-hunk-line[data-kind="add"] { background: color-mix(in srgb, #30a46c 13%, transparent); }
+.ogp-hunk-line[data-kind="del"] { background: color-mix(in srgb, #e5484d 13%, transparent); }
+.ogp-hunk-line[data-target="true"] {
+  box-shadow: inset 3px 0 0 color-mix(in srgb, #6aa6ff 75%, transparent);
+  font-weight: 600;
+}
+
+.ogp-hunk-no { min-width: 34px; text-align: right; opacity: 0.45; user-select: none; }
+.ogp-hunk-mark { width: 10px; opacity: 0.75; user-select: none; }
+.ogp-hunk-code { flex: 1; }
+
+.ogp-finding-context {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ogp-finding-context .ogp-mini {
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+
+.ogp-finding-context .ogp-mini:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ogp-context-line {
+  opacity: 0.62;
+}

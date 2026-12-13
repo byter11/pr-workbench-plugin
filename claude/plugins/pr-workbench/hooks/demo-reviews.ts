@@ -1,4 +1,11 @@
 /**
+ * GENERATED FILE — do not edit here.
+ *
+ * Source: shared/github-prs/demo-reviews.ts
+ * Refresh both copies with: node scripts/sync-github-prs-core.mjs
+ */
+
+/**
  * Pre-generated reviews for the real pull requests in the demo fixture.
  *
  * Each entry carries the review text (with its fenced findings block) and the pull request's real

@@ -1,7 +1,8 @@
 import type { MountedSession, SetupContext } from "@opencode/plugin/gui"
 import { GitHub } from "./contract"
 import type { definition } from "./definition"
-import { buildReviewPrompt } from "./github"
+import { DEMO_REVIEWS } from "./demo-reviews"
+import { buildReviewPrompt, parseReview, type Finding } from "./github"
 
 type Ctx = SetupContext<typeof definition>
 
@@ -15,10 +16,60 @@ export interface ReviewTarget {
   number: number
   title: string
   url: string
+  headRefName?: string
+  headRefOid?: string
 }
 
 export function reviewID(repo: string, number: number): string {
   return `${repo}#${number}`
+}
+
+function findingSide(finding: Finding): "R" | "L" {
+  if (!finding.hunk || finding.line === undefined) return "R"
+  return finding.hunk.lines.some(
+    (line) => line.kind !== "del" && line.newLine === finding.line,
+  )
+    ? "R"
+    : "L"
+}
+
+async function prLineURL(
+  repo: string,
+  number: number,
+  file: string,
+  line?: number,
+  side: "R" | "L" = "R",
+): Promise<string> {
+  const base = `https://github.com/${repo}/pull/${number}/files`
+  if (line === undefined) return base
+
+  try {
+    const subtle = (globalThis as any).crypto?.subtle
+    const Encoder = (globalThis as any).TextEncoder
+    if (!subtle || !Encoder) return `${base}#L${line}`
+
+    const digest = await subtle.digest("SHA-256", new Encoder().encode(file))
+    const hash = Array.from(new Uint8Array(digest) as Uint8Array)
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("")
+    return `${base}#diff-${hash}${side}${line}`
+  } catch {
+    return `${base}#L${line}`
+  }
+}
+
+async function attachFindingURLs(
+  repo: string,
+  number: number,
+  findings: readonly Finding[],
+): Promise<void> {
+  await Promise.all(
+    findings
+      .filter((finding) => !finding.url)
+      .map(async (finding) => {
+        finding.url = await prLineURL(repo, number, finding.file, finding.line, findingSide(finding))
+      }),
+  )
 }
 
 const HEARTBEAT_MS = 10_000
@@ -72,7 +123,13 @@ async function generate(
     }, HEARTBEAT_MS)
 
     try {
-      const prompt = buildReviewPrompt({ repo, pull, patch: diff.patch, truncated: diff.truncated })
+      const prompt = buildReviewPrompt({
+        repo,
+        pull,
+        patch: diff.patch,
+        truncated: diff.truncated,
+        structured: true,
+      })
       // `session.generate` is the route that free models are allowed to use, and it also takes the exact model selected
       // in the prompt. It reads the session context, so run it in a throwaway archived session: the review sees only
       // the diff, not the conversation, and nothing appears in the sidebar.
@@ -102,12 +159,16 @@ async function generate(
         await client.session.remove({ sessionID: scratch.id }).catch(() => {})
       }
 
+      const parsed = parseReview(text, diff.patch)
+      await attachFindingURLs(repo, pull.number, parsed.findings)
+
       ctx.stores.reviews.update((draft) => {
         const item = draft.items.find((entry) => entry.id === id)
         if (!item) return
 
         item.status = "done"
-        item.text = text
+        item.text = parsed.markdown
+        item.findings = parsed.findings
         item.error = undefined
         item.updatedAt = Date.now()
       })
@@ -132,6 +193,61 @@ async function generate(
   }
 }
 
+/** Seeds the demo store with reviews generated once for the demo pull requests. */
+export async function seedDemoReviews(ctx: Ctx): Promise<void> {
+  if (ctx.options.demo !== true) return
+  if (ctx.stores.reviews.value.seeded === true) return
+
+  const now = Date.now()
+  const additions: Array<{
+    id: string
+    repo: string
+    number: number
+    title: string
+    url: string
+    status: "done"
+    text: string
+    findings: Finding[]
+    demo: boolean
+    headRef: string | undefined
+    headOid: string | undefined
+    createdAt: number
+    updatedAt: number
+  }> = []
+
+  for (const fixture of DEMO_REVIEWS) {
+    const id = reviewID(fixture.repo, fixture.number)
+    if (ctx.stores.reviews.value.items.some((item) => item.id === id)) continue
+
+    const parsed = parseReview(fixture.text, fixture.patch)
+    await attachFindingURLs(fixture.repo, fixture.number, parsed.findings)
+    const at = now - fixture.ageMinutes * 60_000
+
+    additions.push({
+      id,
+      repo: fixture.repo,
+      number: fixture.number,
+      title: fixture.title,
+      url: fixture.url,
+      status: "done",
+      text: parsed.markdown,
+      findings: parsed.findings,
+      demo: true,
+      headRef: fixture.headRef,
+      headOid: fixture.headOid,
+      createdAt: at,
+      updatedAt: at,
+    })
+  }
+
+  ctx.stores.reviews.update((draft) => {
+    for (const item of additions) {
+      if (!draft.items.some((entry) => entry.id === item.id)) draft.items.push(item)
+    }
+    draft.seeded = true
+  })
+}
+
 /** Adds the PR to the review bucket and generates a review with the session's selected model. */
 export function startReview(ctx: Ctx, session: MountedSession, repo: string, pull: ReviewTarget): void {
   const model = ctx.screen.current()?.composer.model()
@@ -151,7 +267,11 @@ export function startReview(ctx: Ctx, session: MountedSession, repo: string, pul
       item.title = pull.title
       item.url = pull.url
       item.text = undefined
+      item.findings = undefined
       item.error = undefined
+      item.headRef = pull.headRefName
+      item.headOid = pull.headRefOid
+      item.demo = ctx.options.demo === true
       item.model = model ? `${model.providerID}/${model.modelID}` : undefined
       item.updatedAt = now
       return
@@ -165,6 +285,9 @@ export function startReview(ctx: Ctx, session: MountedSession, repo: string, pul
       url: pull.url,
       status: "queued",
       model: model ? `${model.providerID}/${model.modelID}` : undefined,
+      headRef: pull.headRefName,
+      headOid: pull.headRefOid,
+      demo: ctx.options.demo === true,
       createdAt: now,
       updatedAt: now,
     })

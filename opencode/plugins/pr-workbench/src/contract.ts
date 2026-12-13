@@ -15,6 +15,7 @@ export const PullRequestSchema = Schema.Struct({
   number: Schema.Number,
   title: Schema.String,
   url: Schema.String,
+  repo: Schema.optional(Schema.String),
   isDraft: Schema.Boolean,
   author: Schema.String,
   baseRefName: Schema.String,
@@ -30,6 +31,7 @@ export const PullRequestSchema = Schema.Struct({
 
 export const PullsResultSchema = Schema.Struct({
   repo: Schema.NullOr(Schema.String),
+  repos: Schema.optional(Schema.Array(Schema.String)),
   viewer: Schema.String,
   teams: Schema.Array(Schema.String),
   pulls: Schema.Array(PullRequestSchema),
@@ -48,9 +50,27 @@ export const GitHub = Ipc.define({
       input: Schema.Struct({
         directory: Schema.String,
         repo: Schema.optional(Schema.String),
+        repos: Schema.optional(Schema.Array(Schema.String)),
         force: Schema.optional(Schema.Boolean),
       }),
       output: PullsResultSchema,
+    },
+    repositories: {
+      input: Schema.Struct({
+        directory: Schema.String,
+      }),
+      output: Schema.Array(Schema.String),
+    },
+    file: {
+      input: Schema.Struct({
+        repo: Schema.String,
+        number: Schema.Number,
+        ref: Schema.String,
+        path: Schema.String,
+      }),
+      output: Schema.Struct({
+        text: Schema.String,
+      }),
     },
     diff: {
       input: Schema.Struct({

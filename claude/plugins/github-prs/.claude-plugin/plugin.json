@@ -1,0 +1,34 @@
+{
+  "name": "github-prs",
+  "version": "0.1.0",
+  "description": "A Pull Requests and Reviews side panel for the Claude Desktop Code tab, grouped like the GitHub pulls inbox.",
+  "author": {
+    "name": "Mohsin"
+  },
+  "license": "Apache-2.0",
+  "keywords": ["github", "pull-requests", "reviews", "code-tab"],
+  "userConfig": {
+    "demo": {
+      "type": "boolean",
+      "title": "Use demo data",
+      "description": "Draw the sample pull requests instead of calling the GitHub CLI. Turn this off for live PRs from the session's repository.",
+      "default": true
+    },
+    "repo": {
+      "type": "string",
+      "title": "Repository override",
+      "description": "Optional owner/repo to read instead of the session's origin remote, for example byter11/rss-widget."
+    },
+    "repos": {
+      "type": "string",
+      "title": "Combined repositories",
+      "description": "Optional comma-separated owner/repo list, combined into one inbox. Defaults to the session repository; the Repos menu can change it per session."
+    },
+    "cardStyle": {
+      "type": "string",
+      "title": "Review card style",
+      "description": "plain draws borderless comments with plain spacing; border restores the rounded, severity-colored cards.",
+      "default": "plain"
+    }
+  }
+}

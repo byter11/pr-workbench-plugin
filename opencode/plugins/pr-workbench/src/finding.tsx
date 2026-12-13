@@ -1,6 +1,8 @@
 import { For, Show, createSignal } from "solid-js"
 import type { SetupContext } from "@opencode/plugin/gui"
 import { GitHub } from "./contract"
+import { demoSource } from "./demo-reviews"
+import { demoFile } from "./github"
 import type { definition, ReviewItem } from "./definition"
 type Ctx = SetupContext<typeof definition>
 type Finding = NonNullable<ReviewItem["findings"]>[number]
@@ -41,8 +43,25 @@ export function FindingCard(props: {
   const hunk = () => props.finding.hunk
   const tone = () => severityTone(props.finding.severity)
 
+  const setLines = (text: string) => {
+    const lines = text.split(/\r?\n/)
+    if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop()
+    setSource(lines)
+    return lines
+  }
+
   const ensureSource = async () => {
     if (source()) return source()
+
+    // Demo sources live in the GUI bundle, so they keep working even when the Electron main
+    // process has not reloaded the plugin's IPC methods yet.
+    if (props.item.demo === true) {
+      const text =
+        demoSource(props.item.repo, props.item.number, props.finding.file) ??
+        demoFile(props.finding.file)
+      if (text !== undefined) return setLines(text)
+    }
+
     setLoading(true)
     try {
       const ref = props.item.headOid ?? props.item.headRef ?? "HEAD"
@@ -55,10 +74,7 @@ export function FindingCard(props: {
         },
         { signal: props.ctx.signal },
       )
-      const lines = result.text.split(/\r?\n/)
-      if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop()
-      setSource(lines)
-      return lines
+      return setLines(result.text)
     } catch (error) {
       props.ctx.toast.show({
         variant: "error",

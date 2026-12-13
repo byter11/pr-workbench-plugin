@@ -606,3 +606,9 @@
   padding: 4px 0;
   width: 100%;
 }
+
+.ogp-hunk-line {
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+}

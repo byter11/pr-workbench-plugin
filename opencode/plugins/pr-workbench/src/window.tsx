@@ -15,6 +15,7 @@ import {
 import { GitHub } from "./contract"
 import type { definition, ReviewItem } from "./definition"
 import {
+  DEMO_REPOS,
   ago,
   checkIcon,
   checkLabel,
@@ -332,6 +333,7 @@ function PullsView(props: {
 
       <div class="ogp-filters">
         <div class="ogp-repo-picker">
+          <span class="ogp-filter-label">Repositories</span>
           <For each={props.availableRepos()}>
             {(repo) => (
               <button
@@ -440,7 +442,9 @@ function PrsPanel(props: PanelProps) {
   const [result, setResult] = createSignal<PullsResult>()
   const [loading, setLoading] = createSignal(false)
   const [error, setError] = createSignal<string>()
-  const [selectedRepos, setSelectedRepos] = createSignal<string[]>(configuredRepos(ctx))
+  const [selectedRepos, setSelectedRepos] = createSignal<string[]>(
+    ctx.options.demo === true ? [...DEMO_REPOS] : configuredRepos(ctx),
+  )
   const [knownRepos, setKnownRepos] = createSignal<string[]>([])
   const [updatedWithin, setUpdatedWithin] = createSignal<TimeWindow>("1m")
   let refresh = () => {}
@@ -453,6 +457,7 @@ function PrsPanel(props: PanelProps) {
 
   const availableRepos = () => {
     const repos = new Set<string>([
+      ...(ctx.options.demo === true ? DEMO_REPOS : []),
       ...configuredRepos(ctx),
       ...selectedRepos(),
       ...knownRepos(),

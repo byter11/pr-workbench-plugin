@@ -16,8 +16,6 @@ import {
   checkLabel,
   checkSymbol,
   DEMO_REPOS,
-  demoDiff,
-  demoFile,
   demoResult,
   LIST_FIELDS,
   mapPull,
@@ -550,8 +548,11 @@ async function pullDiff(
 ): Promise<{ patch: string; truncated: boolean }> {
   if (demoMode()) {
     const patch = demoPatch(repo, number)
-    if (patch !== undefined) return { patch, truncated: false }
-    return demoDiff()
+    if (patch === undefined) {
+      throw new Error(`This demo pull request has no bundled diff for #${number}.`)
+    }
+
+    return { patch, truncated: false }
   }
 
   const patch = await runOk(
@@ -1196,7 +1197,7 @@ async function loadContextFile($: EngineInterface, item: ReviewItem, finding: Fi
     let text: string | undefined
 
     if (item.demo) {
-      text = demoSource(item.repo, item.number, finding.file) ?? demoFile(finding.file)
+      text = demoSource(item.repo, item.number, finding.file)
       if (text === undefined) throw new Error(`No demo source for ${finding.file}.`)
     } else {
       const ref = item.headOid || item.headRef
@@ -1443,8 +1444,7 @@ function findingCard(ui: any, $: EngineInterface, item: ReviewItem, finding: Fin
   const lastRow = hunk ? Math.min(hunk.lines.length - 1, row + FINDING_WINDOW + rowsDown) : 0
   const upRemaining = hunk ? hiddenAbove - rowsUp + (source ? aboveAvailable - fileAbove : 10) : 0
   const downRemaining = hunk ? hiddenBelow - rowsDown + (source ? (belowAvailable ?? 0) - fileBelow : 10) : 0
-  const contextAvailable =
-    !item.demo || hasDemoSource(item.repo, item.number, finding.file) || demoFile(finding.file) !== undefined
+  const contextAvailable = !item.demo || hasDemoSource(item.repo, item.number, finding.file)
   const canExpandUp = hunk && contextAvailable ? upRemaining > 0 : false
   const canExpandDown = hunk && contextAvailable ? downRemaining > 0 : false
   const upStep = Math.min(10, upRemaining)

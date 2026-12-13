@@ -5,8 +5,6 @@ import { GitHub } from "./contract"
 import {
   DEMO_REPOS,
   LIST_FIELDS,
-  demoDiff,
-  demoFile,
   demoResult,
   mapPull,
   nwoFromRemote,
@@ -246,8 +244,11 @@ export const main: Plugin.MainSetup = (ctx) => {
     async diff(input) {
       if (ctx.options.demo === true) {
         const patch = demoPatch(input.repo, input.number)
-        if (patch !== undefined) return { patch, truncated: false }
-        return demoDiff()
+        if (patch === undefined) {
+          throw new Error(`This demo pull request has no bundled diff for #${input.number}.`)
+        }
+
+        return { patch, truncated: false }
       }
 
       const patch = await run("gh", [
@@ -271,7 +272,7 @@ export const main: Plugin.MainSetup = (ctx) => {
 
     async file(input) {
       if (ctx.options.demo === true) {
-        const text = demoSource(input.repo, input.number, input.path) ?? demoFile(input.path)
+        const text = demoSource(input.repo, input.number, input.path)
         if (text === undefined) throw new Error(`No demo source for ${input.path}.`)
         return { text }
       }

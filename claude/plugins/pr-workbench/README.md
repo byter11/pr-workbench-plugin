@@ -72,8 +72,8 @@ claude plugin install pr-workbench@pr-workbench-plugin
 `demo` defaults to `true`. The pane combines real pull requests from `kubernetes/kubernetes` and
 `kubernetes/minikube` (for example #144916, #144915, #144914 on Kubernetes and #24254, #24249, #24253, #24251 on
 minikube), plus one hidden PR, so all six sections are populated. Numbers, titles, branches, and labels are from
-the real PRs; authors, review decisions, and check states are demo values chosen to fill the sections. A small
-sample reviews are bundled for all seven visible PRs, generated from their real patches, so the Reviews tab is
+the real PRs; authors, review decisions, and check states are demo values chosen to fill the sections. Sample
+reviews are bundled for all seven visible PRs, generated from their real patches, so the Reviews tab is
 populated with findings and hunks immediately and no model call is needed. Windows of each referenced file are
 bundled too, so the **▲** / **▼** context rows work offline. The repository checkboxes list both sample
 repositories and can be toggled in demo mode.
@@ -110,7 +110,7 @@ the origin with one repository:
   "pluginConfigs": {
     "github-prs": {
       "demo": false,
-      "repos": "byter11/rss-widget,byter11/kindlecast"
+      "repos": "kubernetes/kubernetes,kubernetes/minikube"
     }
   }
 }

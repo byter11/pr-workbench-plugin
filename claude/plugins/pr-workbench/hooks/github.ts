@@ -652,78 +652,6 @@ export function parseReview(text: string, patch = ""): { markdown: string; findi
   }
 }
 
-/** The file the demo diff changes, for the context buttons in demo mode. */
-export const DEMO_FILE = "app/src/main/java/dev/rsswidget/data/FeedRepository.kt"
-
-/** The demo file at the pull request's head, aligned with the demo diff's line numbers. */
-export function demoFile(path: string): string | undefined {
-  if (cleanPath(path) !== DEMO_FILE) return undefined
-
-  return `/*
- * Copyright 2026 RSS Widget contributors
- * SPDX-License-Identifier: Apache-2.0
- */
-package dev.rsswidget.data
-
-import dev.rsswidget.model.Feed
-import dev.rsswidget.model.Item
-import dev.rsswidget.net.FeedApi
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
-
-/**
- * Loads a feed's items and remembers when they were last fetched.
- *
- * The widget asks for a feed's items on every resize, so the last successful
- * response is kept for the life of the process.
- */
-class FeedRepository(
-    private val api: FeedApi,
-    private val clock: Clock,
-) {
-    private val cache = mutableMapOf<String, List<Item>>()
-
-    suspend fun refresh(feed: Feed): List<Item> {
-        cache[feed.id]?.let { return it }
-
-        val items = try {
-            api.items(feed.url)
-        } catch (error: Throwable) {
-            emptyList()
-        }
-
-        cache[feed.id] = items
-        return items
-    }
-
-    fun isStale(feed: Feed, now: Instant = clock.instant()): Boolean =
-        Duration.between(feed.fetchedAt, now) > feed.interval
-
-    fun invalidate(feed: Feed) {
-        cache.remove(feed.id)
-    }
-}
-
-/** The widget owns one repository per account and swaps it on sign-out. */
-class FeedRepositoryHolder(var repository: FeedRepository) {
-    fun swap(next: FeedRepository) {
-        repository = next
-    }
-
-    suspend fun refresh(feed: Feed): List<Item> = repository.refresh(feed)
-
-    fun invalidate(feed: Feed) {
-        repository.invalidate(feed)
-    }
-}
-
-/** The repository the widget starts with, before an account is chosen. */
-fun emptyFeedRepository(api: FeedApi, clock: Clock): FeedRepository =
-    FeedRepository(api, clock)
-`
-}
-
 export const DEMO_VIEWER = "byter11"
 export const DEMO_TEAMS = ["core"]
 
@@ -912,132 +840,21 @@ function minikubeDemoPulls(): PullRequest[] {
   ]
 }
 
-/** The synthetic feed-widget fixtures, kept for hosts that use their own demo repository. */
-function genericDemoPulls(repo: string): PullRequest[] {
-  const agoMinutes = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
-  const url = (number: number) => `https://github.com/${repo}/pull/${number}`
-
-  /** `DEMO_VIEWER` is the author, so `mine` matters only for drafts, waiting, needs action and ready. */
-  const own = (number: number, title: string, over: Partial<PullRequest> = {}): PullRequest => ({
-    number,
-    title,
-    url: url(number),
-    repo,
-    isDraft: false,
-    author: DEMO_VIEWER,
-    baseRefName: "main",
-    headRefName: `feature/${number}`,
-    updatedAt: agoMinutes(number),
-    reviewDecision: null,
-    mergeable: "MERGEABLE",
-    checks: "success",
-    reviewRequests: [],
-    assignees: [],
-    labels: [],
-    ...over,
-  })
-
-  return [
-    own(101, "Add ETag support to the feed poller", {
-      author: "octocat",
-      headRefName: "feat/etag-poller",
-      reviewDecision: "REVIEW_REQUIRED",
-      checks: "pending",
-      reviewRequests: [{ kind: "User", name: DEMO_VIEWER }],
-      labels: [{ name: "networking", color: "1d76db" }],
-    }),
-    own(102, "Cache feed icons on disk", {
-      author: "octocat",
-      headRefName: "feat/icon-cache",
-      reviewDecision: "REVIEW_REQUIRED",
-      reviewRequests: [{ kind: "Team", name: "core" }],
-      labels: [{ name: "performance", color: "0e8a16" }],
-    }),
-    own(103, "WIP: migrate settings to DataStore", {
-      isDraft: true,
-      checks: "none",
-      updatedAt: agoMinutes(45),
-    }),
-    own(104, "Refactor the feed parser", {
-      checks: "pending",
-      updatedAt: agoMinutes(120),
-      labels: [{ name: "tech-debt", color: "d4c5f9" }],
-    }),
-    own(105, "Bump Kotlin to 2.1.0", {
-      reviewDecision: "CHANGES_REQUESTED",
-      updatedAt: agoMinutes(180),
-    }),
-    own(106, "Fix widget resize crash", {
-      mergeable: "CONFLICTING",
-      updatedAt: agoMinutes(240),
-    }),
-    own(107, "Release 1.10.0", {
-      reviewDecision: "APPROVED",
-      updatedAt: agoMinutes(300),
-      labels: [{ name: "release", color: "fbca04" }],
-    }),
-    own(108, "Unrelated dependency bump", {
-      author: "octocat",
-      headRefName: "chore/deps",
-      updatedAt: agoMinutes(10),
-    }),
-  ]
-}
-
 /**
- * Demo fixtures for one repository: real pull requests for the two Kubernetes repositories,
- * and the synthetic feed-widget set for any other demo repository a host may choose.
+ * Demo fixtures for the two bundled repositories. Any other repository has no demo data, so an
+ * overridden demo repository shows an empty inbox instead of synthetic pull requests.
  */
 export function demoPulls(repo: string): PullRequest[] {
   if (repo === DEMO_REPOS[0]) return kubernetesDemoPulls()
   if (repo === DEMO_REPOS[1]) return minikubeDemoPulls()
-  return genericDemoPulls(repo)
-}
-
-/** A small Kotlin patch with real issues, so the generated review has something to find. */
-export function demoDiff(): { patch: string; truncated: boolean } {
-  return {
-    truncated: false,
-    patch: `diff --git a/app/src/main/java/dev/rsswidget/data/FeedRepository.kt b/app/src/main/java/dev/rsswidget/data/FeedRepository.kt
-index 3f1c2a1..9b4d7e2 100644
---- a/app/src/main/java/dev/rsswidget/data/FeedRepository.kt
-+++ b/app/src/main/java/dev/rsswidget/data/FeedRepository.kt
-@@ -21,9 +21,25 @@ class FeedRepository(
-     private val api: FeedApi,
-     private val clock: Clock,
- ) {
--    suspend fun refresh(feed: Feed): List<Item> = api.items(feed.url)
-+    private val cache = mutableMapOf<String, List<Item>>()
-+
-+    suspend fun refresh(feed: Feed): List<Item> {
-+        cache[feed.id]?.let { return it }
-+
-+        val items = try {
-+            api.items(feed.url)
-+        } catch (error: Throwable) {
-+            emptyList()
-+        }
-+
-+        cache[feed.id] = items
-+        return items
-+    }
- 
-     fun isStale(feed: Feed, now: Instant = clock.instant()): Boolean =
-         Duration.between(feed.fetchedAt, now) > feed.interval
-+
-+    fun invalidate(feed: Feed) {
-+        cache.remove(feed.id)
-+    }
- }
-`,
-  }
+  return []
 }
 
 /**
  * The complete demo pull list, ready for a pane.
  *
- * With several repositories, each fixture goes to one of them by its number, so every section
- * stays populated and one section combines two repositories.
+ * With several repositories, their fixtures combine into one inbox, so every section stays
+ * populated and one section can combine two repositories.
  */
 export function demoResult(repoOrRepos: string | readonly string[]): PullsResult {
   const repos = typeof repoOrRepos === "string" ? [repoOrRepos] : [...repoOrRepos]

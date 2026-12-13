@@ -17,7 +17,7 @@
     "repo": {
       "type": "string",
       "title": "Repository override",
-      "description": "Optional owner/repo to read instead of the session's origin remote, for example byter11/rss-widget."
+      "description": "Optional owner/repo to read instead of the session's origin remote, for example kubernetes/kubernetes."
     },
     "repos": {
       "type": "string",

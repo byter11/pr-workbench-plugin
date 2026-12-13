@@ -2,7 +2,6 @@ import { For, Show, createSignal } from "solid-js"
 import type { SetupContext } from "@opencode/plugin/gui"
 import { GitHub } from "./contract"
 import { demoSource } from "./demo-reviews"
-import { demoFile } from "./github"
 import type { definition, ReviewItem } from "./definition"
 type Ctx = SetupContext<typeof definition>
 type Finding = NonNullable<ReviewItem["findings"]>[number]
@@ -56,9 +55,7 @@ export function FindingCard(props: {
     // Demo sources live in the GUI bundle, so they keep working even when the Electron main
     // process has not reloaded the plugin's IPC methods yet.
     if (props.item.demo === true) {
-      const text =
-        demoSource(props.item.repo, props.item.number, props.finding.file) ??
-        demoFile(props.finding.file)
+      const text = demoSource(props.item.repo, props.item.number, props.finding.file)
       if (text !== undefined) return setLines(text)
     }
 

@@ -1,9 +1,9 @@
 import { expect, mock, test } from "claude-code/testing"
 
 import {
+  DEMO_REPOS,
   DEMO_TEAMS,
   DEMO_VIEWER,
-  demoDiff,
   demoPulls,
   demoResult,
   mapPull,
@@ -12,7 +12,7 @@ import {
   sections,
 } from "../hooks/github"
 
-const DEMO_REPO = "byter11/rss-widget"
+const DEMO_REPO = "kubernetes/kubernetes"
 const REVIEW_KEY = "kubernetes-kubernetes-144916"
 
 /** What Claude Code passes to a ui.render hook for this pane, apart from the app. */
@@ -32,7 +32,9 @@ const PANE = {
 } as const
 
 test("the demo fixtures fill every inbox section", () => {
-  const groups = sections(demoPulls(DEMO_REPO), DEMO_VIEWER, DEMO_TEAMS)
+  const groups = sections(demoResult([...DEMO_REPOS]).pulls, DEMO_VIEWER, DEMO_TEAMS)
+  const numbers = (key: string) =>
+    groups.find((section) => section.key === key)?.pulls.map((pull) => pull.number).sort((a, b) => a - b)
 
   expect(groups.map((section) => section.key)).toEqual([
     "needsReview",
@@ -42,13 +44,13 @@ test("the demo fixtures fill every inbox section", () => {
     "needsAction",
     "ready",
   ])
-  expect(groups.find((section) => section.key === "needsReview")?.pulls.map((pull) => pull.number)).toEqual([
-    101,
-  ])
-  expect(groups.find((section) => section.key === "needsAction")?.pulls.map((pull) => pull.number)).toEqual([
-    105, 106,
-  ])
-  expect(sections(demoPulls(DEMO_REPO), DEMO_VIEWER, DEMO_TEAMS).flatMap((section) => section.pulls)).toHaveLength(7)
+  expect(numbers("needsReview")).toEqual([144916])
+  expect(numbers("teamReview")).toEqual([24254])
+  expect(numbers("drafts")).toEqual([24249])
+  expect(numbers("waiting")).toEqual([144915])
+  expect(new Set(numbers("needsAction"))).toEqual(new Set([144914, 24253]))
+  expect(numbers("ready")).toEqual([24251])
+  expect(groups.flatMap((section) => section.pulls)).toHaveLength(7)
 })
 
 test("the demo uses real Kubernetes pull requests", () => {
@@ -65,7 +67,7 @@ test("a gh row keeps its checks, reviews, and labels", () => {
   const pull = mapPull({
     number: 42,
     title: "Fix the widget",
-    url: "https://github.com/byter11/rss-widget/pull/42",
+    url: "https://github.com/kubernetes/kubernetes/pull/42",
     isDraft: false,
     author: { login: "octocat" },
     baseRefName: "main",
@@ -87,6 +89,17 @@ test("a gh row keeps its checks, reviews, and labels", () => {
 })
 
 test("a review splits into findings and carries their hunks", () => {
+  const patch = [
+    "diff --git a/app/main.go b/app/main.go",
+    "--- a/app/main.go",
+    "+++ b/app/main.go",
+    "@@ -10,3 +10,6 @@",
+    " func main() {",
+    "+  cache := map[string]string{}",
+    "+  defer cache.clear()",
+    "+  run(cache)",
+    " }",
+  ].join("\n")
   const reply = [
     "## Summary",
     "",
@@ -97,8 +110,8 @@ test("a review splits into findings and carries their hunks", () => {
       findings: [
         {
           severity: "blocking",
-          file: "app/src/main/java/dev/rsswidget/data/FeedRepository.kt",
-          line: 30,
+          file: "app/main.go",
+          line: 12,
           title: "Errors are swallowed",
           body: "Any failure becomes an empty list.",
         },
@@ -107,30 +120,30 @@ test("a review splits into findings and carries their hunks", () => {
     "```",
   ].join("\n")
 
-  const review = parseReview(reply, demoDiff().patch)
+  const review = parseReview(reply, patch)
 
   expect(review.markdown).toBe("## Summary\n\nThe cache is good.")
   expect(review.findings).toHaveLength(1)
   expect(review.findings[0]?.severity).toBe("blocking")
-  expect(review.findings[0]?.line).toBe(30)
-  expect(review.findings[0]?.hunk?.newStart).toBe(21)
-  expect(review.findings[0]?.hunk?.lines.some((line) => line.kind === "add" && line.newLine === 30)).toBe(true)
+  expect(review.findings[0]?.line).toBe(12)
+  expect(review.findings[0]?.hunk?.newStart).toBe(10)
+  expect(review.findings[0]?.hunk?.lines.some((line) => line.kind === "add" && line.newLine === 12)).toBe(true)
 })
 
 test("pulls from several repositories combine into one inbox", () => {
-  const pulls = [...demoPulls(DEMO_REPO), ...demoPulls("octo/another")]
+  const pulls = [...demoPulls(DEMO_REPOS[0]), ...demoPulls(DEMO_REPOS[1])]
   const groups = sections(pulls, DEMO_VIEWER, DEMO_TEAMS)
   const all = groups.flatMap((section) => section.pulls)
 
-  expect(all).toHaveLength(14)
-  expect(new Set(all.map((pull) => pull.repo))).toEqual(new Set([DEMO_REPO, "octo/another"]))
-  expect(groups.find((section) => section.key === "needsReview")?.pulls).toHaveLength(2)
+  expect(all).toHaveLength(7)
+  expect(new Set(all.map((pull) => pull.repo))).toEqual(new Set(DEMO_REPOS))
+  expect(groups.find((section) => section.key === "needsReview")?.pulls).toHaveLength(1)
 })
 
 test("a GitHub remote becomes owner/repo", () => {
-  expect(nwoFromRemote("https://github.com/byter11/rss-widget.git")).toBe("byter11/rss-widget")
-  expect(nwoFromRemote("git@github.com:byter11/rss-widget.git")).toBe("byter11/rss-widget")
-  expect(nwoFromRemote("https://gitlab.com/byter11/rss-widget")).toBeNull()
+  expect(nwoFromRemote("https://github.com/kubernetes/kubernetes.git")).toBe("kubernetes/kubernetes")
+  expect(nwoFromRemote("git@github.com:kubernetes/kubernetes.git")).toBe("kubernetes/kubernetes")
+  expect(nwoFromRemote("https://gitlab.com/kubernetes/kubernetes")).toBeNull()
 })
 
 test("the pane draws the inbox and its seeded reviews", async ($, on) => {

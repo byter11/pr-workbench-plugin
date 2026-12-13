@@ -5,8 +5,8 @@ pulls inbox, with AI review generation. Both plugins share one pure core of PR l
 
 ## Layout
 
-- `claude/plugins/pr-workbench/` — the Claude Desktop Code tab mod, installed through the marketplace at
-  `claude/` (`.claude-plugin/marketplace.json`).
+- `claude/plugins/pr-workbench/` — the Claude Desktop Code tab mod, installed through the marketplace at the repository root
+  (`.claude-plugin/marketplace.json`).
 - `opencode/plugins/pr-workbench/` — the OpenCode Desktop plugin.
 - `shared/github-prs/core.ts` — the canonical PR types, inbox bucketing, review prompt, diff/finding parsers, and
   demo fixtures.

@@ -16,9 +16,12 @@ pulls inbox, with AI review generation. Both plugins share one pure core of PR l
 ## Claude Code
 
 ```bash
-claude plugin marketplace add /home/mohsin/code/github-prs-plugins/claude
+claude plugin marketplace add byter11/github-prs-plugins
 claude plugin install github-prs@rss-widget
 ```
+
+The repository is private, so the CLI needs GitHub credentials that can read it. For a local checkout, use
+`claude plugin marketplace add /home/mohsin/code/github-prs-plugins` (the repository root, not `claude/`).
 
 Then run `/prs` in a Code session. See
 [`claude/plugins/github-prs/README.md`](claude/plugins/github-prs/README.md).

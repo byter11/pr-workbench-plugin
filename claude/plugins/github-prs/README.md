@@ -36,17 +36,24 @@ and a review left behind by a closed app is marked as interrupted so it can be r
 
 ## Install
 
-The marketplace that lists this plugin lives one level up, at `claude/`. Add it and install the plugin:
+The marketplace lives at the repository root. Add it from GitHub and install the plugin:
 
 ```bash
-claude plugin marketplace add /home/mohsin/code/github-prs-plugins/claude
+claude plugin marketplace add byter11/github-prs-plugins
 claude plugin install github-prs@rss-widget
 ```
 
-In the Desktop Code tab, run the same two commands as `/plugin marketplace add …` and `/plugin install …`, or use
-the plugin manager. Then start a new Code session (plugins load when a session starts) and enter `/prs`.
+The repository is private, so the CLI needs your GitHub credentials (`gh auth login`, or git credentials that can
+read it). In the Desktop Code tab, run the same two commands as `/plugin marketplace add …` and `/plugin install …`,
+or use the plugin manager. Then start a new Code session (plugins load when a session starts) and enter `/prs`.
 
-For a one-off run without installing, point the CLI at this folder:
+For a local checkout, add the repository root rather than its `claude/` folder:
+
+```bash
+claude plugin marketplace add /home/mohsin/code/github-prs-plugins
+```
+
+For a one-off run without installing, point the CLI at the plugin folder:
 
 ```bash
 claude --plugin-dir /home/mohsin/code/github-prs-plugins/claude/plugins/github-prs

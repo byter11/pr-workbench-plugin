@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "github-prs",
-      "source": "./plugins/github-prs",
+      "source": "./claude/plugins/github-prs",
       "description": "A Pull Requests and Reviews side panel for the Claude Desktop Code tab, grouped like the GitHub pulls inbox.",
       "version": "0.1.0"
     }

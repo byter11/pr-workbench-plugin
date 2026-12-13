@@ -491,3 +491,118 @@
 .ogp-context-line {
   opacity: 0.62;
 }
+
+/* Review cards: plain spacing instead of nested boxes. */
+.ogp-review {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.ogp-review:last-child {
+  border-bottom: 0;
+}
+
+.ogp-review-head {
+  padding: 0;
+  background: none;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.ogp-review-head:hover {
+  background: none;
+}
+
+.ogp-review-title {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.ogp-review-sub {
+  margin: 2px 0 0 22px;
+  line-height: 1.35;
+}
+
+.ogp-review-body {
+  padding: 8px 0 0 0;
+  border-top: 0;
+}
+
+.ogp-finding {
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.ogp-review-body > .ogp-finding:first-child {
+  margin-top: 2px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ogp-finding-head {
+  gap: 8px;
+}
+
+.ogp-finding-sev {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 7px;
+  line-height: 1;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+
+.ogp-finding-title {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.ogp-finding .ui-markdown,
+.ogp-finding > div:not(.ogp-finding-head):not(.ogp-finding-title):not(.ogp-hunk-wrap) {
+  margin-top: 2px;
+}
+
+.ogp-hunk-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 6px;
+  gap: 3px;
+}
+
+.ogp-context-btn {
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 5px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 10px;
+  line-height: 17px;
+  padding: 0 6px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.ogp-context-btn:hover {
+  opacity: 1;
+}
+
+.ogp-context-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ogp-hunk {
+  margin: 0;
+  padding: 4px 0;
+  width: 100%;
+}

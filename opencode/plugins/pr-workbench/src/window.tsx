@@ -262,15 +262,6 @@ function PullRow(props: {
       </div>
 
       <div class="ogp-row-actions">
-        <ui.Tooltip value="Open on GitHub">
-          <ui.IconButton
-            icon="square-arrow-top-right"
-            label="Open on GitHub"
-            size="small"
-            variant="ghost"
-            onClick={() => props.ctx.system.openExternal(props.pull.url)}
-          />
-        </ui.Tooltip>
         <ui.Button size="small" variant="neutral" icon="review" busy={props.reviewing} onClick={props.review}>
           {props.reviewing ? "Reviewing" : "Review"}
         </ui.Button>

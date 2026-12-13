@@ -73,18 +73,18 @@ export function FindingCard(props: {
   }
 
   const expand = async (side: "up" | "down", step = 10) => {
+    setOpen(true)
     const lines = await ensureSource()
     if (!lines) return
     setExtra((current) => ({ ...current, [side]: current[side] + step }))
-    setOpen(true)
   }
 
   const above = () => {
     const value = hunk()
     if (!value) return []
     const current = extra().up
-    if (current <= 0) return []
-    const lines = source() ?? []
+    const lines = source()
+    if (current <= 0 || !lines) return []
     const start = Math.max(1, value.newStart - current)
     return Array.from({ length: value.newStart - start }, (_, index) => ({
       number: start + index,
@@ -96,8 +96,8 @@ export function FindingCard(props: {
     const value = hunk()
     if (!value) return []
     const current = extra().down
-    if (current <= 0) return []
-    const lines = source() ?? []
+    const lines = source()
+    if (current <= 0 || !lines) return []
     const start = value.newStart + Math.max(value.newCount, 1)
     const count = Math.min(current, Math.max(0, lines.length - start + 1))
     return Array.from({ length: count }, (_, index) => ({
@@ -155,21 +155,14 @@ export function FindingCard(props: {
         <ui.Markdown text={props.finding.body} />
       </Show>
 
-      <Show when={hunk()}>
-        <div class="ogp-finding-context">
-          <button class="ogp-mini" disabled={loading()} onClick={() => void expand("up")}>
-            ▲ 10 lines
-          </button>
-          <button class="ogp-mini" disabled={loading()} onClick={() => void expand("down")}>
-            ▼ 10 lines
-          </button>
-        </div>
-      </Show>
-
       <Show when={open() && hunk()}>
         {(value) => (
-          <div class="ogp-hunk">
-            <For each={above()}>
+          <div class="ogp-hunk-wrap">
+            <button class="ogp-context-btn" disabled={loading()} onClick={() => void expand("up")}>
+              ▲ 10 lines
+            </button>
+            <div class="ogp-hunk">
+              <For each={above()}>
               {(line) => (
                 <div class="ogp-hunk-line ogp-context-line">
                   <span class="ogp-hunk-no">{line.number}</span>
@@ -177,8 +170,8 @@ export function FindingCard(props: {
                   <span class="ogp-hunk-code">{line.text}</span>
                 </div>
               )}
-            </For>
-            <For each={value().lines}>
+              </For>
+              <For each={value().lines}>
               {(line, index) => {
                 const number = line.kind === "del" ? line.oldLine : line.newLine
                 const marker = line.kind === "add" ? "+" : line.kind === "del" ? "-" : " "
@@ -194,16 +187,20 @@ export function FindingCard(props: {
                   </div>
                 )
               }}
-            </For>
-            <For each={below()}>
-              {(line) => (
-                <div class="ogp-hunk-line ogp-context-line">
-                  <span class="ogp-hunk-no">{line.number}</span>
-                  <span class="ogp-hunk-mark"> </span>
-                  <span class="ogp-hunk-code">{line.text}</span>
-                </div>
-              )}
-            </For>
+              </For>
+              <For each={below()}>
+                {(line) => (
+                  <div class="ogp-hunk-line ogp-context-line">
+                    <span class="ogp-hunk-no">{line.number}</span>
+                    <span class="ogp-hunk-mark"> </span>
+                    <span class="ogp-hunk-code">{line.text}</span>
+                  </div>
+                )}
+              </For>
+            </div>
+            <button class="ogp-context-btn" disabled={loading()} onClick={() => void expand("down")}>
+              ▼ 10 lines
+            </button>
           </div>
         )}
       </Show>

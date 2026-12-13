@@ -20,11 +20,15 @@ claude plugin marketplace add byter11/pr-workbench-plugin
 claude plugin install pr-workbench@pr-workbench-plugin
 ```
 
-The repository is private, so the CLI needs GitHub credentials that can read it. For a local checkout, use
-`claude plugin marketplace add /home/mohsin/code/pr-workbench-plugin` (the repository root, not `claude/`).
+For a local checkout, use `claude plugin marketplace add /home/mohsin/code/pr-workbench-plugin` (the repository
+root, not `claude/`).
 
 Then run `/prs` in a Code session. See
 [`claude/plugins/pr-workbench/README.md`](claude/plugins/pr-workbench/README.md).
+
+| Pull Requests | Reviews |
+| :-: | :-: |
+| <img src="claude/plugins/pr-workbench/assets/PRs.png" alt="PR Workbench in the Claude Desktop Code tab, Pull Requests tab" width="420"> | <img src="claude/plugins/pr-workbench/assets/Reviews.png" alt="PR Workbench in the Claude Desktop Code tab, Reviews tab" width="420"> |
 
 ## OpenCode
 
@@ -46,6 +50,10 @@ npm run build
 ```
 
 See [`opencode/plugins/pr-workbench/README.md`](opencode/plugins/pr-workbench/README.md).
+
+| Pull Requests | Reviews |
+| :-: | :-: |
+| <img src="opencode/plugins/pr-workbench/assets/PRs.png" alt="PR Workbench in OpenCode Desktop, Pull Requests tab" width="420"> | <img src="opencode/plugins/pr-workbench/assets/Reviews.png" alt="PR Workbench in OpenCode Desktop, Reviews tab" width="420"> |
 
 ## Shared core
 

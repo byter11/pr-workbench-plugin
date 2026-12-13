@@ -43,9 +43,8 @@ claude plugin marketplace add byter11/pr-workbench-plugin
 claude plugin install pr-workbench@pr-workbench-plugin
 ```
 
-The repository is private, so the CLI needs your GitHub credentials (`gh auth login`, or git credentials that can
-read it). In the Desktop Code tab, run the same two commands as `/plugin marketplace add …` and `/plugin install …`,
-or use the plugin manager. Then start a new Code session (plugins load when a session starts) and enter `/prs`.
+In the Desktop Code tab, run the same two commands as `/plugin marketplace add …` and `/plugin install …`, or use the
+plugin manager. Then start a new Code session (plugins load when a session starts) and enter `/prs`.
 
 For a local checkout, add the repository root rather than its `claude/` folder:
 

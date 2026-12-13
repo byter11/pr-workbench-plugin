@@ -5,6 +5,6 @@ import { Plugin } from "@opencode/plugin"
  * the plugin registered. Everything the user sees lives in the `./gui-experimental` part.
  */
 export default Plugin.define({
-  id: "opencode-github-prs",
+  id: "opencode-pr-workbench",
   setup() {},
 })

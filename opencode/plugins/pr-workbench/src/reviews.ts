@@ -84,7 +84,7 @@ async function generate(
             ? { providerID: model.providerID, id: model.modelID, variant: model.variant }
             : undefined,
           location: { directory: session.location?.directory ?? session.directory },
-          metadata: { "opencode-github-prs": "review" },
+          metadata: { "opencode-pr-workbench": "review" },
         },
         { signal: ctx.signal },
       )

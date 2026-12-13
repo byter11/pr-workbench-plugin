@@ -42,7 +42,7 @@ export const PullsResultSchema = Schema.Struct({
  * Windows call these over the typed Ipc bridge.
  */
 export const GitHub = Ipc.define({
-  id: "opencode-github-prs.github",
+  id: "opencode-pr-workbench.github",
   methods: {
     pulls: {
       input: Schema.Struct({

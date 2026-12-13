@@ -1,7 +1,7 @@
 {
-  "name": "github-prs",
+  "name": "pr-workbench",
   "version": "0.1.0",
-  "description": "A Pull Requests and Reviews side panel for the Claude Desktop Code tab, grouped like the GitHub pulls inbox.",
+  "description": "PR Workbench: a Pull Requests and Reviews side panel for the Claude Desktop Code tab, grouped like the GitHub pulls inbox.",
   "author": {
     "name": "Mohsin"
   },

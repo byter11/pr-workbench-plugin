@@ -1,13 +1,13 @@
 {
-  "name": "rss-widget",
+  "name": "pr-workbench-plugin",
   "owner": {
     "name": "byter11"
   },
   "plugins": [
     {
-      "name": "github-prs",
-      "source": "./claude/plugins/github-prs",
-      "description": "A Pull Requests and Reviews side panel for the Claude Desktop Code tab, grouped like the GitHub pulls inbox.",
+      "name": "pr-workbench",
+      "source": "./claude/plugins/pr-workbench",
+      "description": "PR Workbench: a Pull Requests and Reviews side panel for the Claude Desktop Code tab, grouped like the GitHub pulls inbox.",
       "version": "0.1.0"
     }
   ]

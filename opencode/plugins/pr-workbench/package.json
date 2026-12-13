@@ -1,9 +1,9 @@
 {
-  "name": "opencode-github-prs",
+  "name": "opencode-pr-workbench",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Pull request inbox and AI review bucket for OpenCode Desktop",
+  "description": "PR Workbench: pull request inbox and AI review bucket for OpenCode Desktop",
   "exports": {
     ".": "./src/index.ts",
     "./gui-experimental": "./dist/gui-experimental.cjs"

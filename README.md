@@ -1,13 +1,13 @@
-# GitHub PR plugins
+# PR Workbench
 
 A Claude Code mod and an OpenCode desktop plugin that show a repository's pull requests grouped like the GitHub
 pulls inbox, with AI review generation. Both plugins share one pure core of PR logic.
 
 ## Layout
 
-- `claude/plugins/github-prs/` — the Claude Desktop Code tab mod, installed through the marketplace at
+- `claude/plugins/pr-workbench/` — the Claude Desktop Code tab mod, installed through the marketplace at
   `claude/` (`.claude-plugin/marketplace.json`).
-- `opencode/plugins/github-prs/` — the OpenCode Desktop plugin.
+- `opencode/plugins/pr-workbench/` — the OpenCode Desktop plugin.
 - `shared/github-prs/core.ts` — the canonical PR types, inbox bucketing, review prompt, diff/finding parsers, and
   demo fixtures.
 - `scripts/sync-github-prs-core.mjs` — copies the core into both plugins, which each ship a generated
@@ -16,15 +16,15 @@ pulls inbox, with AI review generation. Both plugins share one pure core of PR l
 ## Claude Code
 
 ```bash
-claude plugin marketplace add byter11/github-prs-plugins
-claude plugin install github-prs@rss-widget
+claude plugin marketplace add byter11/pr-workbench-plugin
+claude plugin install pr-workbench@pr-workbench-plugin
 ```
 
 The repository is private, so the CLI needs GitHub credentials that can read it. For a local checkout, use
-`claude plugin marketplace add /home/mohsin/code/github-prs-plugins` (the repository root, not `claude/`).
+`claude plugin marketplace add /home/mohsin/code/pr-workbench-plugin` (the repository root, not `claude/`).
 
 Then run `/prs` in a Code session. See
-[`claude/plugins/github-prs/README.md`](claude/plugins/github-prs/README.md).
+[`claude/plugins/pr-workbench/README.md`](claude/plugins/pr-workbench/README.md).
 
 ## OpenCode
 
@@ -33,19 +33,19 @@ Add the plugin directory to `~/.config/opencode/opencode.json`:
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["/home/mohsin/code/github-prs-plugins/opencode/plugins/github-prs"]
+  "plugins": ["/home/mohsin/code/pr-workbench-plugin/opencode/plugins/pr-workbench"]
 }
 ```
 
 Build it first:
 
 ```bash
-cd opencode/plugins/github-prs
+cd opencode/plugins/pr-workbench
 npm install
 npm run build
 ```
 
-See [`opencode/plugins/github-prs/README.md`](opencode/plugins/github-prs/README.md).
+See [`opencode/plugins/pr-workbench/README.md`](opencode/plugins/pr-workbench/README.md).
 
 ## Shared core
 
@@ -61,6 +61,6 @@ node scripts/sync-github-prs-core.mjs --check
 ## Checks
 
 ```bash
-cd claude/plugins/github-prs && claude plugin validate . && claude plugin test .
-cd opencode/plugins/github-prs && npm run typecheck && npm run build
+cd claude/plugins/pr-workbench && claude plugin validate . && claude plugin test .
+cd opencode/plugins/pr-workbench && npm run typecheck && npm run build
 ```

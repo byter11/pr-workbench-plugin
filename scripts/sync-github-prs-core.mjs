@@ -19,8 +19,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const source = join(root, "shared", "github-prs", "core.ts")
 
 const targets = [
-  join(root, "opencode", "plugins", "github-prs", "src", "github.ts"),
-  join(root, "claude", "plugins", "github-prs", "hooks", "github.ts"),
+  join(root, "opencode", "plugins", "pr-workbench", "src", "github.ts"),
+  join(root, "claude", "plugins", "pr-workbench", "hooks", "github.ts"),
 ]
 
 const banner = `/**

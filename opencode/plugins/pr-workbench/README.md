@@ -1,4 +1,4 @@
-# GitHub pull requests for OpenCode Desktop
+# PR Workbench for OpenCode Desktop
 
 A desktop side panel with the open pull requests of the session's repository, grouped like the GitHub pulls inbox, and
 a review bucket that generates a review with the model selected in the composer.
@@ -18,7 +18,7 @@ path to `~/.config/opencode/opencode.json` (this plugin is already wired up on t
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["/home/mohsin/code/github-prs-plugins/opencode/plugins/github-prs"]
+  "plugins": ["/home/mohsin/code/pr-workbench-plugin/opencode/plugins/pr-workbench"]
 }
 ```
 
@@ -27,7 +27,7 @@ A repo-level `opencode.jsonc` loads only the plugin's server part, not its GUI, 
 Build the plugin once (and again after changing its source or syncing the shared core):
 
 ```bash
-cd opencode/plugins/github-prs
+cd opencode/plugins/pr-workbench
 npm install
 npm run build
 ```
@@ -53,7 +53,7 @@ review sees only the diff, not the conversation, and it is deleted when the revi
 ## Shared core
 
 `hooks/github.ts` is generated from [`shared/github-prs/core.ts`](../../../shared/github-prs/core.ts), the same file
-the OpenCode plugin in `opencode/plugins/github-prs` loads as `src/github.ts`. The pure PR logic lives there once:
+the OpenCode plugin in `opencode/plugins/pr-workbench` loads as `src/github.ts`. The pure PR logic lives there once:
 types, `gh` row mapping, the six inbox sections, check and review-decision helpers, the review prompt, and the demo
 fixtures. Host-specific work stays here: the pane tree, `gh`/`git` calls, `$.store`, timers, and model calls.
 
@@ -76,7 +76,7 @@ exercise the whole panel without touching GitHub, turn on demo mode:
   "$schema": "https://opencode.ai/config.json",
   "plugins": [
     {
-      "package": "/home/mohsin/code/github-prs-plugins/opencode/plugins/github-prs",
+      "package": "/home/mohsin/code/pr-workbench-plugin/opencode/plugins/pr-workbench",
       "options": { "demo": true }
     }
   ]
@@ -94,6 +94,6 @@ switch back.
   stays empty until the authenticated account belongs to a team.
 - The repository is detected with `git -C <session directory> remote get-url origin`. To pin one repository, add
   `options` to the global config entry:
-  `{ "package": "/home/mohsin/code/github-prs-plugins/opencode/plugins/github-prs", "options": { "repo": "owner/name" } }`.
+  `{ "package": "/home/mohsin/code/pr-workbench-plugin/opencode/plugins/pr-workbench", "options": { "repo": "owner/name" } }`.
 - The plugin has a no-op server part because OpenCode Desktop only loads the GUI of an active config plugin.
 - `@opencode/plugin` is pinned to the desktop app's SDK version (2.5.1). Update it when the app updates.

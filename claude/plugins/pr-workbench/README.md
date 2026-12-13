@@ -1,10 +1,10 @@
-# GitHub pull requests for the Claude Desktop Code tab
+# PR Workbench for the Claude Desktop Code tab
 
 A side panel with one or more repositories' open pull requests, combined into the GitHub pulls inbox, and a
 review bucket that generates a review with the session's selected model.
 
 This is the Claude Code mod port of the OpenCode desktop plugin in
-[`opencode/plugins/github-prs`](../../../opencode/plugins/github-prs). It starts in demo mode, so the pane can be
+[`opencode/plugins/pr-workbench`](../../../opencode/plugins/pr-workbench). It starts in demo mode, so the pane can be
 opened and tested before the GitHub CLI or a live repository is involved.
 
 ## What it shows
@@ -39,8 +39,8 @@ and a review left behind by a closed app is marked as interrupted so it can be r
 The marketplace lives at the repository root. Add it from GitHub and install the plugin:
 
 ```bash
-claude plugin marketplace add byter11/github-prs-plugins
-claude plugin install github-prs@rss-widget
+claude plugin marketplace add byter11/pr-workbench-plugin
+claude plugin install pr-workbench@pr-workbench-plugin
 ```
 
 The repository is private, so the CLI needs your GitHub credentials (`gh auth login`, or git credentials that can
@@ -50,13 +50,13 @@ or use the plugin manager. Then start a new Code session (plugins load when a se
 For a local checkout, add the repository root rather than its `claude/` folder:
 
 ```bash
-claude plugin marketplace add /home/mohsin/code/github-prs-plugins
+claude plugin marketplace add /home/mohsin/code/pr-workbench-plugin
 ```
 
 For a one-off run without installing, point the CLI at the plugin folder:
 
 ```bash
-claude --plugin-dir /home/mohsin/code/github-prs-plugins/claude/plugins/github-prs
+claude --plugin-dir /home/mohsin/code/pr-workbench-plugin/claude/plugins/pr-workbench
 ```
 
 The pane opens beside the transcript on a wide fullscreen terminal, or above the prompt otherwise. Escape closes
@@ -65,7 +65,7 @@ it when it has the keyboard; Ctrl+X then X closes it from anywhere.
 After editing the plugin source, re-run the install so the copy under `~/.claude/plugins/cache` is refreshed:
 
 ```bash
-claude plugin install github-prs@rss-widget
+claude plugin install pr-workbench@pr-workbench-plugin
 ```
 
 ## Demo mode
@@ -82,7 +82,7 @@ repositories and can be toggled in demo mode.
 To use live pull requests, turn demo off in the plugin's configuration:
 
 ```bash
-claude plugin configure github-prs@rss-widget
+claude plugin configure pr-workbench@pr-workbench-plugin
 ```
 
 Or set it in `settings.json`:
@@ -126,13 +126,13 @@ visual test.
 to restore the rounded, severity-colored cards:
 
 ```bash
-claude plugin configure github-prs@rss-widget
+claude plugin configure pr-workbench@pr-workbench-plugin
 ```
 
 ## Shared core
 
 `hooks/github.ts` is generated from [`shared/github-prs/core.ts`](../../../shared/github-prs/core.ts), the same file
-the OpenCode plugin in `opencode/plugins/github-prs` loads as `src/github.ts`. The pure PR logic lives there once:
+the OpenCode plugin in `opencode/plugins/pr-workbench` loads as `src/github.ts`. The pure PR logic lives there once:
 types, `gh` row mapping, the six inbox sections, check and review-decision helpers, the review prompt and its
 structured findings block, the Markdown/diff parsers, and the demo fixtures. Host-specific work stays here: the
 pane tree, `gh`/`git` calls, `$.store`, timers, and model calls.

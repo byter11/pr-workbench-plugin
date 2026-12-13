@@ -17,7 +17,7 @@ const REVIEW_KEY = "kubernetes-kubernetes-144916"
 
 /** What Claude Code passes to a ui.render hook for this pane, apart from the app. */
 const PANE = {
-  plugin: "github-prs",
+  plugin: "pr-workbench",
   component: "Pane",
   requestId: "github-prs",
   viewport: { columns: 140, rows: 40 },
